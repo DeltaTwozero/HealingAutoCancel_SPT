@@ -1,5 +1,6 @@
-﻿using SPT.Reflection.Patching;
+﻿using SPTushonka.Reflection.Patching;
 using BepInEx;
+using BepInEx.Unity.IL2CPP;
 using Comfort.Common;
 using EFT;
 using EFT.HealthSystem;
@@ -18,9 +19,9 @@ namespace ImprovedSelfcare
 	}
 
 	[BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
-	public class Plugin : BaseUnityPlugin
+	public class Plugin : BasePlugin
 	{
-		private void Awake()
+		public override void Load()
 		{
 			Config.SaveOnConfigSet = true;
 			SetupConfig();
@@ -58,7 +59,8 @@ namespace ImprovedSelfcare
 			if (damageInfo.DamageType != EDamageType.Medicine)
 				return;
 
-			EFT.InventoryLogic.Meds medkitInHands = Globals.player.TryGetItemInHands<EFT.InventoryLogic.Meds>();
+			//Stims and other single-use meds have no MedKitComponent
+			EFT.InventoryLogic.MedKitComponent medkitInHands = Globals.player.TryGetItemInHands<EFT.InventoryLogic.Meds>()?.MedKitComponent;
 
 			//Try to ignore any healing done by stims and ensure we do not try to cancel fixing a broken limb
 			if (medkitInHands != null && !Globals.activeHealthController.IsBodyPartBroken(bodyPart))
@@ -72,7 +74,7 @@ namespace ImprovedSelfcare
 
 				//Feels like this is not working correctly
 				//Autocancel should trigger when medkit runs out
-				bool healingItemDepleted = medkitInHands.MedKitComponent.HpResource < 1;
+				bool healingItemDepleted = medkitInHands.HpResource < 1;
 
 				if ((bodyPartHealth.AtMaximum && !bleeding) || healingItemDepleted)
 					//This is the magical part! Woooaahh
