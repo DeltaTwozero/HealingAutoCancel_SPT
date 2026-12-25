@@ -19,7 +19,7 @@ namespace ImprovedSelfcare
 	}
 
 	// Forge rule: GUID "com.username.modname", name "Username-ModName" (letters, numbers, single dash). Change to your Forge username.
-	[BepInPlugin("com.vrdoktor.healingautocancel", "VRDoktor-HealingAutoCancel", "3.0.0")]
+	[BepInPlugin("healingautocancel", "VRDoktor-HealingAutoCancel", "1.6.0")]
 	[BepInDependency("com.sptushonka.core")]
 	public class Plugin : BasePlugin
 	{
